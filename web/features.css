@@ -1,0 +1,923 @@
+/* The styles the renderer's features need: code blocks (diff blocks, copy targets, folding, light-theme
+   highlighting), ::: steps, colored text, abbreviations, heading links, widgets, walkthroughs and the lightbox.
+   Load it after the page theme (templates/default/theme.css or your own), with code-theme.css,
+   copy_button.css and widget_button.css.
+
+   It defines its own variables (the named text colors --text-<name>, --widget-*, --three-*, --fullscreen-bg),
+   for dark pages and for <html data-theme="light">; override them in a later stylesheet. It reads these from
+   the page theme: --text, --muted, --line, --accent, --panel-2 and --top-control-text. */
+
+:root {
+  --widget-bg: #0d1117;
+  --fullscreen-bg: #000000;
+  --widget-control-bg: rgba(0, 0, 0, 0.72);
+  --widget-control-bg-hover: rgba(32, 32, 32, 0.78);
+  --widget-control-bg-active: rgba(255, 255, 255, 0.92);
+  --widget-control-fg: rgba(245, 247, 250, 0.9);
+  --widget-control-fg-active: #050505;
+  --widget-control-shadow: 0 14px 34px rgba(0, 0, 0, 0.26);
+  --widget-grid-bg: #050709;
+  --widget-grid-vignette-inner: rgba(5, 7, 9, 0);
+  --widget-grid-vignette-outer: rgba(0, 0, 0, 0.88);
+  --widget-grid-minor: rgba(93, 105, 120, 0.24);
+  --widget-grid-major: rgba(170, 180, 195, 0.28);
+  --widget-grid-axis: rgba(236, 240, 245, 0.72);
+  --widget-grid-axis-label: rgba(236, 240, 245, 0.9);
+  /* Palette for [text]{.red} spans (filters/text-color.lua). */
+  --text-red: #f6511d;
+  /* Named palette (\blue{x} in math, [x]{.blue} in prose): red, yellow,
+     green and blue are also the colors
+     the widgets draw with. */
+  --text-orange: #ff9f43;
+  --text-yellow: #ffb400;
+  --text-green: #42f551;
+  --text-teal: #3bc9db;
+  --text-blue: #2596be;
+  --text-purple: #b197fc;
+  --text-pink: #f783ac;
+  --text-gray: #98a2ad;
+}
+
+:root[data-theme="light"] {
+  --widget-bg: #fffcf5;
+  --fullscreen-bg: #fffcf5;
+  --widget-control-bg: rgba(255, 252, 245, 0.88);
+  --widget-control-bg-hover: rgba(255, 252, 245, 0.88);
+  --widget-control-bg-active: #000000;
+  --widget-control-fg: #3a3122;
+  --widget-control-fg-active: #ffffff;
+  --widget-control-shadow: 0 12px 28px rgba(48, 36, 16, 0.16);
+  --widget-grid-bg: #fffcf5;
+  --widget-grid-vignette-inner: rgba(255, 255, 255, 0);
+  --widget-grid-vignette-outer: rgba(255, 255, 255, 0);
+  --widget-grid-minor: rgba(12, 16, 22, 0.18);
+  --widget-grid-major: rgba(12, 16, 22, 0.34);
+  --three-grid-minor: rgb(12, 16, 22);
+  --three-grid-major: rgb(12, 16, 22);
+  --three-grid-minor-alpha: 0.1;
+  --three-grid-major-alpha: 0.28;
+  --widget-grid-axis: rgba(64, 50, 28, 0.58);
+  --widget-grid-axis-label: rgba(40, 32, 20, 0.82);
+  --three-axis-color: #b9851c;
+  --three-axis-opacity: 0.68;
+  --text-red: #d8430f;
+  /* Same names as dark mode, darkened to read on the light page. */
+  --text-orange: #c8620a;
+  --text-yellow: #b07a00;
+  --text-green: #1e9a33;
+  --text-teal: #0c8599;
+  --text-blue: #1a7ea3;
+  --text-purple: #6741d9;
+  --text-pink: #c2255c;
+  --text-gray: #7a705f;
+}
+
+:root[data-theme="light"] .hljs:not(.terminal) {
+  background: #fafafa;
+  color: #383a42;
+}
+
+:root[data-theme="light"] .hljs:not(.terminal) .hljs-comment,
+:root[data-theme="light"] .hljs:not(.terminal) .hljs-quote {
+  color: #a0a1a7;
+  font-style: italic;
+}
+
+:root[data-theme="light"] .hljs:not(.terminal) .hljs-doctag,
+:root[data-theme="light"] .hljs:not(.terminal) .hljs-formula,
+:root[data-theme="light"] .hljs:not(.terminal) .hljs-keyword {
+  color: #a626a4;
+}
+
+:root[data-theme="light"] .hljs:not(.terminal) .hljs-deletion,
+:root[data-theme="light"] .hljs:not(.terminal) .hljs-name,
+:root[data-theme="light"] .hljs:not(.terminal) .hljs-section,
+:root[data-theme="light"] .hljs:not(.terminal) .hljs-selector-tag,
+:root[data-theme="light"] .hljs:not(.terminal) .hljs-subst {
+  color: #e45649;
+}
+
+:root[data-theme="light"] .hljs:not(.terminal) .hljs-literal {
+  color: #0184bb;
+}
+
+:root[data-theme="light"] .hljs:not(.terminal) .hljs-addition,
+:root[data-theme="light"] .hljs:not(.terminal) .hljs-attribute,
+:root[data-theme="light"] .hljs:not(.terminal) .hljs-meta .hljs-string,
+:root[data-theme="light"] .hljs:not(.terminal) .hljs-regexp,
+:root[data-theme="light"] .hljs:not(.terminal) .hljs-string {
+  color: #50a14f;
+}
+
+:root[data-theme="light"] .hljs:not(.terminal) .hljs-attr,
+:root[data-theme="light"] .hljs:not(.terminal) .hljs-number,
+:root[data-theme="light"] .hljs:not(.terminal) .hljs-selector-attr,
+:root[data-theme="light"] .hljs:not(.terminal) .hljs-selector-class,
+:root[data-theme="light"] .hljs:not(.terminal) .hljs-selector-pseudo,
+:root[data-theme="light"] .hljs:not(.terminal) .hljs-template-variable,
+:root[data-theme="light"] .hljs:not(.terminal) .hljs-type,
+:root[data-theme="light"] .hljs:not(.terminal) .hljs-variable {
+  color: #986801;
+}
+
+:root[data-theme="light"] .hljs:not(.terminal) .hljs-bullet,
+:root[data-theme="light"] .hljs:not(.terminal) .hljs-link,
+:root[data-theme="light"] .hljs:not(.terminal) .hljs-meta,
+:root[data-theme="light"] .hljs:not(.terminal) .hljs-selector-id,
+:root[data-theme="light"] .hljs:not(.terminal) .hljs-symbol,
+:root[data-theme="light"] .hljs:not(.terminal) .hljs-title {
+  color: #4078f2;
+}
+
+:root[data-theme="light"] .hljs:not(.terminal) .hljs-built_in,
+:root[data-theme="light"] .hljs:not(.terminal) .hljs-class .hljs-title,
+:root[data-theme="light"] .hljs:not(.terminal) .hljs-title.class_ {
+  color: #c18401;
+}
+
+:root[data-theme="light"] .line-add .line-diff-marker {
+  color: #1a7f37;
+}
+
+:root[data-theme="light"] .diff-fold {
+  color: #a0a1a7;
+}
+
+:root[data-theme="light"] .diff-fold-add {
+  color: #1a7f37;
+}
+
+:root[data-theme="light"] .diff-fold-del {
+  color: #d1242f;
+}
+
+:root[data-theme="light"] .code-frame.is-copy-hover pre code,
+:root[data-theme="light"] .line-add.is-copy-hover {
+  background-image: linear-gradient(rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.04));
+}
+
+:root[data-theme="light"] .line-remove .line-diff-marker {
+  color: #d1242f;
+}
+
+:root[data-theme="light"] pre code:has(.terminal),
+:root[data-theme="light"] .code-frame:has(.terminal) pre code {
+  border-color: #2a2f38;
+  box-shadow: none;
+}
+
+:root[data-theme="light"] .code-frame:has(.terminal) .feature-button {
+  background: rgba(0, 0, 0, 0.72);
+  color: rgba(245, 247, 250, 0.9);
+}
+
+:root[data-theme="light"] .code-frame:has(.terminal) .feature-button:hover {
+  background: rgba(32, 32, 32, 0.78);
+}
+
+html.lightbox-active,
+body.lightbox-active,
+html.widget-page-overlay-active,
+body.widget-page-overlay-active {
+  overflow: hidden;
+}
+
+body.lightbox-active .scroll-progress,
+body.widget-page-overlay-active .scroll-progress {
+  display: none;
+}
+
+abbr[title] {
+  cursor: help;
+  font-style: normal;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+abbr[title] em {
+  font-style: normal;
+}
+
+/* [text]{.red} spans from filters/text-color.lua. */
+.text-red { color: var(--text-red); }
+.text-orange { color: var(--text-orange); }
+.text-yellow { color: var(--text-yellow); }
+.text-green { color: var(--text-green); }
+.text-teal { color: var(--text-teal); }
+.text-blue { color: var(--text-blue); }
+.text-purple { color: var(--text-purple); }
+.text-pink { color: var(--text-pink); }
+.text-gray { color: var(--text-gray); }
+
+/* Section headings with an id (web/article.js): hovering shows a link icon
+   to the right at half opacity, like the home icon beside the site logo
+   (.site-nav-back-link). Clicking jumps to the heading and copies its URL. */
+.has-heading-anchor {
+  cursor: pointer;
+  scroll-margin-top: 1.25rem;
+}
+
+.heading-anchor {
+  display: inline-flex;
+  vertical-align: middle;
+  width: 0.7em;
+  height: 0.7em;
+  margin-left: 0.4em;
+  color: var(--top-control-text);
+  opacity: 0;
+}
+
+.heading-anchor svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.has-heading-anchor:hover .heading-anchor,
+.heading-anchor:focus-visible,
+.heading-anchor.copied {
+  opacity: 0.5;
+}
+
+.heading-anchor:focus-visible {
+  outline: none;
+}
+
+/* No hover on touch screens: keep the icon faintly visible. */
+@media (hover: none) {
+  .heading-anchor {
+    opacity: 0.5;
+  }
+}
+
+div.widget-embed {
+  margin: 2.2rem 0;
+}
+
+.widget-frame {
+  position: relative;
+  padding-inline: var(--widget-frame-padding-inline, 0.75rem);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.widget-frame[data-widget-description=""] figcaption {
+  display: none;
+}
+
+/* Widgets are numbered in Roman numerals, in reading order, centered
+   inside the top of the widget, so the text can refer to "widget II".
+   Videos aren't counted. */
+body {
+  counter-reset: widget-figure;
+}
+
+.widget-frame:not(.article-video-embed) {
+  counter-increment: widget-figure;
+}
+
+.widget-frame:not(.article-video-embed)::before {
+  content: counter(widget-figure, upper-roman);
+  position: absolute;
+  top: 0.6rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  padding: 0.1rem 0.55rem;
+  background: #000;
+  pointer-events: none;
+  font-family: "IBM Plex Serif", Georgia, serif;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #edf2f7;
+}
+
+:root[data-theme="light"] .widget-frame:not(.article-video-embed)::before {
+  background: #f3ead6;
+  color: #000;
+}
+
+.widget-frame iframe {
+  display: block;
+  width: 100%;
+  height: var(--widget-frame-height, 420px);
+  border: 0;
+  background: transparent;
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.widget-frame.widget-frame--aspect iframe {
+  height: auto;
+  aspect-ratio: var(--widget-frame-aspect-ratio, 1 / 1);
+}
+
+.widget-frame.is-loaded iframe {
+  opacity: 1;
+}
+
+/* ::: steps (filters/steps.lua): worked steps, the explanation on the left
+   and its math on the right, one row per step. */
+.steps {
+  margin: 1.5rem 0;
+  counter-reset: step;
+}
+
+.step {
+  counter-increment: step;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 0 2rem;
+  align-items: center;
+  padding: 0.75rem 0;
+}
+
+/* Step number at the right end of the row, centered
+   on the row, styled like .article-walkthrough-status. */
+
+.step::after {
+  content: counter(step);
+  position: absolute;
+  top: 50%;
+  left: calc(100% - 2rem);
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* Narrow screens: the number sits diagonally up and to the left of the
+   step, its bottom-right corner at the top-left corner of the text (the
+   narrow .step rule below pads the row top by 1.35rem to make room). */
+@media (max-width: 720px) {
+  .step::after {
+    top: calc(1.35rem - 0.82rem);
+    left: auto;
+    right: calc(100% + 0.1rem);
+    transform: none;
+  }
+}
+
+/* ::: {.steps .unnumbered}: no step numbers. */
+.steps.unnumbered .step::after {
+  content: none;
+}
+
+.step-text > :last-child,
+.step-math > :last-child {
+  margin-bottom: 0;
+}
+
+.step-math > p {
+  margin: 0;
+  overflow-x: auto;
+}
+
+/* Narrow screens: the math keeps its natural width (slightly smaller than
+   on desktop) and the text takes the rest of the row, so short equations
+   leave the text plenty of room. A step whose math is too wide to leave the
+   text at least ~7rem wraps, with the math below its text. Text and math
+   are aligned to the top. */
+@media (max-width: 720px) {
+  .step {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.5rem 0.75rem;
+    padding: 1.35rem 0 0.75rem;
+  }
+
+  /* Top-align the math with the text: drop MathJax's top margin on display
+     math and nudge it down to the text's first line. */
+  .step-math mjx-container[jax][display="true"] {
+    margin-top: 0.3em;
+  }
+
+  .step-text {
+    flex: 1 1 7rem;
+  }
+
+  .step-math {
+    flex: 0 1 auto;
+    max-width: 100%;
+    margin-inline: auto;
+    font-size: 0.9em;
+  }
+}
+
+.widget-equation-readout {
+  margin-top: 0.65rem;
+  padding-inline: var(--widget-frame-padding-inline, 0.75rem);
+  font-size: 1.05rem;
+  line-height: 1.7;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--muted);
+}
+
+.article-walkthrough {
+  /* Same space above the widget as a plain widget figure (2.5rem): no top
+     padding here, and no top margin on the figure inside. */
+  margin: 2.5rem 0 2.2rem;
+  padding: 0 0 1.7rem;
+  border: 0;
+  background: transparent;
+  box-shadow: 0 26px 22px -20px rgba(0, 0, 0, 0.62);
+}
+
+.article-walkthrough-widget {
+  position: relative;
+  margin: 0 0 1.15rem;
+}
+
+.article-walkthrough-widget .widget-frame {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.article-walkthrough-copy {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1.5rem;
+  padding: 1rem 0 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  margin: 0;
+}
+
+.article-walkthrough-copy-body {
+  flex: 1 1 55%;
+  min-width: 14rem;
+  margin: 0;
+}
+
+/* The dynamic-equation readout, when it lives alongside the slide text
+   (see template.html) rather than below the widget — its own column. */
+.article-walkthrough-copy .widget-equation-readout {
+  flex: 1 1 35%;
+  min-width: 12rem;
+  margin-top: 0;
+  padding-inline: 0;
+  text-align: center;
+}
+
+/* Narrow screens: the explanation spans the full width, and the right
+   column's equation goes underneath it as a second column, beside the
+   slide's own display math (or on its own row when the slide has none). The
+   slide body becomes display: contents so its paragraphs and equations are
+   grid items; its fade animations move to those children. An empty right
+   column takes no space. */
+@media (max-width: 720px) {
+  .article-walkthrough-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-auto-flow: row dense;
+    align-items: center;
+    gap: 0 0.75rem;
+  }
+
+  .article-walkthrough-copy-body {
+    display: contents;
+  }
+
+  .article-walkthrough-copy-body > * {
+    grid-column: 1 / -1;
+  }
+
+  .article-walkthrough-copy-body > :has(> .math.display) {
+    grid-column: 1;
+    min-width: 0;
+    overflow-x: auto;
+  }
+
+  .article-walkthrough-copy .widget-equation-readout {
+    grid-column: 2;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    font-size: 0.95rem;
+  }
+
+  .article-walkthrough-copy:not(:has(.article-walkthrough-copy-body .math.display)) .widget-equation-readout {
+    grid-column: 1 / -1;
+  }
+
+  .article-walkthrough-copy .widget-equation-readout:empty {
+    display: none;
+  }
+
+  .article-walkthrough-copy:not(:has(.widget-equation-readout:not(:empty))) .article-walkthrough-copy-body > * {
+    grid-column: 1 / -1;
+  }
+
+  .article-walkthrough-copy-body.article-walkthrough-body-enter > * {
+    --animate-duration: 300ms;
+    animation: fadeIn 300ms ease-out;
+  }
+
+  .article-walkthrough-copy-body.article-walkthrough-body-exit > * {
+    animation: fadeOut 300ms ease-out forwards;
+  }
+}
+
+.article-walkthrough-copy-body.article-walkthrough-body-enter {
+  --animate-duration: 300ms;
+  animation-name: fadeIn;
+  animation-timing-function: ease-out;
+}
+
+.article-walkthrough-copy-body.article-walkthrough-body-exit {
+  --animate-duration: 300ms;
+  animation-name: fadeOut;
+  animation-timing-function: ease-out;
+}
+
+.article-walkthrough-copy-body > :last-child {
+  margin-bottom: 0;
+}
+
+.article-walkthrough-status {
+  position: absolute;
+  top: -0.1rem;
+  left: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.article-walkthrough-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  margin: -0.45rem auto 0.8rem;
+}
+
+.article-walkthrough-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  min-width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border-radius: 999px;
+}
+
+.article-walkthrough-button svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.article-walkthrough-button.is-disabled {
+  opacity: 0.4;
+}
+
+.article-walkthrough-button.is-disabled:hover {
+  transform: none;
+  background: var(--widget-control-bg, rgba(0, 0, 0, 0.72));
+}
+
+.article-walkthrough-button.is-disabled {
+  box-shadow: var(--widget-control-shadow, none);
+}
+
+.widget-frame-hidden {
+  display: none;
+}
+
+.widget-frame.is-hidden iframe,
+.widget-frame.is-hidden figcaption,
+.widget-frame.is-hidden .widget-scroll-progress {
+  display: none;
+}
+
+.widget-frame.is-hidden .widget-frame-hidden {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--panel-2) 66%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.widget-frame-hidden-text {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.widget-frame-hidden-toggle.feature-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  flex: 0 0 auto;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 8px 24px rgba(4, 10, 18, 0.18);
+}
+
+.widget-frame-hidden-toggle.feature-button svg {
+  position: static;
+  width: 2rem;
+  height: 2rem;
+  transform: none;
+}
+
+.widget-frame-hidden-toggle.feature-button:hover,
+.widget-frame-hidden-toggle.feature-button:focus-visible {
+  color: var(--text);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.widget-scroll-progress {
+  position: absolute;
+  top: 50%;
+  left: calc(100% - var(--widget-frame-padding-inline, 0.75rem) + 4.8px);
+  width: 4.2px;
+  height: clamp(126px, 26.6vh, 224px);
+  background: rgba(246, 81, 29, 0.18);
+  border-radius: 999px;
+  overflow: hidden;
+  transform: translateY(-50%) scaleY(1);
+  transform-origin: center center;
+  z-index: 4;
+  opacity: 0;
+  transition: opacity 180ms ease, transform 180ms ease;
+  pointer-events: none;
+}
+
+.widget-scroll-progress.is-ready {
+  opacity: 1;
+}
+
+.widget-scroll-progress.is-hidden {
+  opacity: 0;
+}
+
+.widget-scroll-progress.is-idle-wiped-top {
+  transform: translateY(-50%) scaleY(0);
+  transform-origin: center top;
+}
+
+.widget-scroll-progress.is-idle-wiped-bottom {
+  transform: translateY(-50%) scaleY(0);
+  transform-origin: center bottom;
+}
+
+.widget-scroll-progress-bar {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+  height: 0;
+  background: #f6511d;
+  box-shadow: 0 0 12px rgba(246, 81, 29, 0.52);
+  border-radius: 999px;
+}
+
+.widget-fallback {
+  padding: 1rem 1.1rem;
+  border: 1px dashed color-mix(in srgb, var(--accent) 30%, transparent);
+  border-radius: 14px;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--panel-2) 64%, transparent);
+}
+
+.widget-fallback p:last-child {
+  margin-bottom: 0;
+}
+
+.widget-fallback a {
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .widget-frame.is-hidden .widget-frame-hidden {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+.zoomable-image {
+  position: relative;
+  display: inline-block;
+  cursor: zoom-in;
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: rgba(0, 0, 0, 0.84);
+  z-index: 50;
+}
+
+.lightbox-open {
+  display: flex;
+}
+
+.lightbox-image {
+  max-width: 100vw;
+  max-height: 100vh;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+  cursor: zoom-out;
+}
+
+.widget-page-overlay {
+  position: fixed;
+  inset: 0;
+  display: none;
+  background: var(--fullscreen-bg);
+  z-index: 60;
+}
+
+.widget-page-overlay-open {
+  display: block;
+}
+
+.widget-page-overlay-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--fullscreen-bg);
+}
+
+code {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 1em;
+}
+
+:not(pre) > code {
+  padding: 0.15rem 0.4rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+pre {
+  position: relative;
+  overflow-x: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+pre code {
+  display: block;
+  padding: 1rem 3.5rem 1rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+.code-frame {
+  position: relative;
+  -webkit-touch-callout: none;
+}
+
+.line-add,
+.line-remove,
+.diff-fold {
+  display: block;
+  width: max-content;
+  min-width: calc(100% + 2rem);
+  box-sizing: border-box;
+  margin: 0 -1rem;
+  padding: 0 1rem;
+}
+
+/* Shown as a diff by default (blocks with copy targets, pages without article.js);
+   article.js makes each hunk plain until its header line is clicked. */
+.line-add {
+  background: rgba(80, 200, 120, 0.18);
+}
+
+.line-remove {
+  background: rgba(248, 81, 73, 0.18);
+}
+
+.line-remove.is-folded {
+  display: none;
+}
+
+.line-add.is-plain {
+  background: none;
+}
+
+.line-add.is-plain .line-diff-marker {
+  display: none;
+}
+
+.line-diff-marker {
+  display: inline-block;
+  font-weight: 700;
+}
+
+.line-add .line-diff-marker {
+  color: #7ee787;
+}
+
+.line-remove .line-diff-marker {
+  color: #ff8e8a;
+}
+
+/* The collapsed hunk header that stands in for a run of removed lines
+   (article.js): click to show them. */
+.diff-fold {
+  color: #5c6370;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.diff-fold:hover,
+.diff-fold:focus-visible {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  outline: none;
+}
+
+.diff-fold-del {
+  color: #ff8e8a;
+}
+
+.diff-fold-add {
+  color: #7ee787;
+}
+
+.diff-fold-hint {
+  margin-left: 1ch;
+  opacity: 0.7;
+  visibility: hidden;
+}
+
+.diff-fold:hover .diff-fold-hint,
+.diff-fold:focus-visible .diff-fold-hint {
+  visibility: visible;
+}
+
+/* Hovering the copy button brightens what it will copy (article.js) */
+.code-frame.is-copy-hover pre code,
+.line-add.is-copy-hover {
+  background-image: linear-gradient(rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.07));
+}
+
+pre,
+pre code,
+.code-frame {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.copy-target {
+  transition: opacity 120ms ease;
+}
+
+@media (max-width: 720px) {
+
+  .article-walkthrough-controls {
+    flex-wrap: wrap;
+  }
+
+  .article-walkthrough-status {
+    width: auto;
+  }
+
+  .widget-frame {
+    padding: 0;
+  }
+}
+
+/* Tabs in code (pandoc --preserve-tabs keeps them) are 4 columns wide */
+pre,
+code {
+  tab-size: 4;
+}

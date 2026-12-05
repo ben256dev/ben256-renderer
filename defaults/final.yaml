@@ -1,0 +1,14 @@
+# The filters of fast.yaml, plus blurred image placeholders (lqip.lua, needs ffmpeg) and build-time code
+# highlighting (hljs.lua, needs node and `npm ci` in highlight/).
+# Usage: pandoc --defaults=<renderer>/defaults/final.yaml [--template=...] in.md -o out.html
+filters:
+  # first, so the slides and steps below get the expanded math
+  - ${.}/../filters/variables.lua
+  - ${.}/../filters/text-color.lua
+  - ${.}/../filters/abbreviations.lua
+  - ${.}/../filters/lqip.lua
+  - ${.}/../filters/hljs.lua
+  - ${.}/../filters/widgets.lua
+  - ${.}/../filters/steps.lua
+html-math-method:
+  method: mathjax

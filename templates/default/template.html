@@ -1,0 +1,196 @@
+$-- The renderer's default page template (an example: pass your own with pandoc's template option).
+$--   Metadata it reads, besides the usual title, author, date, description and lang:
+$--   site_key           names the site's settings in localStorage, e.g. "<site_key>_theme" (default "site")
+$--   site_name          og:site_name
+$--   favicon            the icon's URL, also the home link's logo unless home_logo_src is set
+$--   home_logo_src      the home link's logo
+$--   sidebar_nav_html   navigation HTML for the sidebar (no sidebar without it)
+$--   generated_at       shown under the byline
+$--   og_*, twitter_card Open Graph and Twitter card tags
+$--   article_js_src, theme_js_src   script URLs (default /article.js and /theme.js)
+$--   MathJax is loaded only on pages with math rendered by pandoc's mathjax option.
+<!DOCTYPE html>
+<html$if(lang)$ lang="$lang$"$endif$ data-site-key="$if(site_key)$$site_key$$else$site$endif$">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$if(title-prefix)$$title-prefix$ - $endif$$pagetitle$</title>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#070707">
+  <script>
+    (() => {
+      try {
+        const key = (document.documentElement.dataset.siteKey || 'site') + '_theme';
+        const stored = localStorage.getItem(key);
+        const theme = stored === 'light' || stored === 'dark'
+          ? stored
+          : (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        document.documentElement.dataset.theme = theme;
+      } catch {
+      }
+    })();
+  </script>
+$if(description)$
+  <meta name="description" content="$description$">
+$endif$
+$if(author)$
+  <meta name="author" content="$for(author)$$author$$sep$, $endfor$">
+$endif$
+$if(site_name)$
+  <meta property="og:site_name" content="$site_name$">
+$endif$
+  <meta property="og:type" content="$if(og_type)$$og_type$$else$article$endif$">
+  <meta property="og:title" content="$if(og_title)$$og_title$$else$$pagetitle$$endif$">
+$if(description)$
+  <meta property="og:description" content="$description$">
+$endif$
+$if(og_url)$
+  <meta property="og:url" content="$og_url$">
+$endif$
+$if(og_image)$
+  <meta property="og:image" content="$og_image$">
+$endif$
+$if(og_image_width)$
+  <meta property="og:image:width" content="$og_image_width$">
+$endif$
+$if(og_image_height)$
+  <meta property="og:image:height" content="$og_image_height$">
+$endif$
+$if(og_image_alt)$
+  <meta property="og:image:alt" content="$og_image_alt$">
+$endif$
+  <meta name="twitter:card" content="$if(twitter_card)$$twitter_card$$else$summary_large_image$endif$">
+  <meta name="twitter:title" content="$if(og_title)$$og_title$$else$$pagetitle$$endif$">
+$if(description)$
+  <meta name="twitter:description" content="$description$">
+$endif$
+$if(og_image)$
+  <meta name="twitter:image" content="$og_image$">
+$endif$
+$if(favicon)$
+  <link rel="icon" href="$favicon$">
+$endif$
+  <link data-external="1" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&display=swap">
+  <link data-external="1" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:wght@600;700&display=swap">
+  <link data-external="1" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+$if(math)$
+  <script>
+    window.MathJax = {
+      // Explicitly load the color extension rather than relying on
+      // autoload to pick up \color/\textcolor on first use — without this,
+      // MathJax treats them as unrecognized commands and prints them
+      // literally instead of applying any color. `loader.paths.mathjax`
+      // points the dynamic loader back at the CDN directory the main
+      // script itself came from — without it, it tries to fetch
+      // extensions relative to the page's own origin instead and fails.
+      //
+      // Named palette colors: \blue{x}, \orange{x}, ... tag the math with
+      // the same text-<name> class as prose's [text]{.blue}, so one name is
+      // themed per mode in web/features.css (--text-<name>). That needs
+      // the html extension's \class. \textcolor[RGB]{...}{x} still works
+      // for one-off exact colors.
+      //
+      // \strike{x} draws a horizontal line through x (the enclose extension).
+      loader: {
+        paths: { mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5' },
+        load: ['[tex]/color', '[tex]/html', '[tex]/enclose']
+      },
+      tex: {
+        inlineMath: [['\\(', '\\)']],
+        displayMath: [['\\[', '\\]']],
+        packages: { '[+]': ['color', 'html', 'enclose'] },
+        macros: {
+          ...Object.fromEntries(
+            ['red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'pink', 'gray']
+              .map((name) => [name, ['\\class{text-' + name + '}{#1}', 1]])
+          ),
+          strike: ['\\enclose{horizontalstrike}{#1}', 1],
+        }
+      }
+    };
+  </script>
+  <script data-external="1" defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+$endif$
+$for(css)$
+  <link data-external="1" rel="stylesheet" href="$css$">
+$endfor$
+</head>
+<body>
+  <nav class="site-nav-actions" aria-label="Page navigation">
+    <a class="site-home-link" href="/" aria-label="Home">
+$if(home_logo_src)$
+      <img class="site-home-logo" src="$home_logo_src$" alt="">
+$elseif(favicon)$
+      <img class="site-home-logo" src="$favicon$" alt="">
+$endif$
+    </a>
+    <a class="site-nav-back-link" href="/" data-nav-back aria-label="Go back" title="Go back">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-5">
+        <path fill-rule="evenodd" d="M9.293 2.293a1 1 0 0 1 1.414 0l7 7A1 1 0 0 1 17 11h-1v6a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-6H3a1 1 0 0 1-.707-1.707l7-7Z" clip-rule="evenodd" />
+      </svg>
+    </a>
+  </nav>
+  <div class="site-top-actions">
+    <div class="site-theme-shell" data-theme-shell></div>
+  </div>
+
+$if(sidebar_nav_html)$
+  <button class="sidebar-toggle" type="button" aria-controls="page-sidebar" aria-expanded="true" aria-label="Hide navigation">
+    <svg class="sidebar-toggle-icon sidebar-toggle-icon-base" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
+      <circle class="sidebar-toggle-dot sidebar-toggle-dot-1" cx="12" cy="4.5" r="1.6" />
+      <circle class="sidebar-toggle-dot sidebar-toggle-dot-2" cx="12" cy="12" r="1.6" />
+      <circle class="sidebar-toggle-dot sidebar-toggle-dot-3" cx="12" cy="19.5" r="1.6" />
+    </svg>
+    <svg class="sidebar-toggle-icon sidebar-toggle-icon-fill" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
+      <circle class="sidebar-toggle-dot sidebar-toggle-dot-1" cx="12" cy="4.5" r="1.6" />
+      <circle class="sidebar-toggle-dot sidebar-toggle-dot-2" cx="12" cy="12" r="1.6" />
+      <circle class="sidebar-toggle-dot sidebar-toggle-dot-3" cx="12" cy="19.5" r="1.6" />
+    </svg>
+  </button>
+$endif$
+
+  <div class="scroll-progress is-hidden" aria-hidden="true" hidden>
+    <div class="scroll-progress-bar"></div>
+  </div>
+
+  <div class="site-shell">
+    <div class="page-shell">
+$if(sidebar_nav_html)$
+      <aside class="page-sidebar" id="page-sidebar">
+        $sidebar_nav_html$
+      </aside>
+$endif$
+
+      <main class="page-main">
+        <div class="page">
+          <article data-article-page>
+$if(author)$
+            <div class="article-byline">
+              <span>$for(author)$$author$$sep$, $endfor$</span>
+$if(date)$
+              <span>$date$</span>
+$endif$
+            </div>
+$endif$
+$if(generated_at)$
+            <div class="article-generated">Generated $generated_at$</div>
+$endif$
+$body$
+          </article>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="lightbox" aria-hidden="true">
+    <img class="lightbox-image" alt="">
+  </div>
+
+  <div class="widget-page-overlay" aria-hidden="true">
+    <iframe class="widget-page-overlay-frame" title="Expanded widget view"></iframe>
+  </div>
+
+  <script defer src="$if(article_js_src)$$article_js_src$$else$/article.js$endif$" data-external="1"></script>
+  <script data-external="1" defer src="$if(theme_js_src)$$theme_js_src$$else$/theme.js$endif$"></script>
+</body>
+</html>

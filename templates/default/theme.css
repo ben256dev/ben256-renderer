@@ -1,0 +1,1082 @@
+/* The default page theme: colors, typography, page layout, sidebar navigation and top controls of
+   templates/default/template.html. An example: replace it with your own (web/features.css lists the
+   variables it expects a theme to define). */
+
+:root {
+  --bg: #0b0f14;
+  --panel: #0d1117;
+  --panel-2: #121822;
+  --text: #f5f7fa;
+  --muted: #c2cad4;
+  --line: #253041;
+  --accent: #2d9cff;
+  --link: #8cc2ff;
+  --top-control-bg: rgba(8, 11, 16, 0.88);
+  --top-control-bg-hover: rgba(255, 255, 255, 0.08);
+  --top-control-border: rgba(255, 255, 255, 0.12);
+  --top-control-text: #f5fbff;
+  --top-control-muted: rgba(194, 202, 212, 0.72);
+  --theme-icon: #f6c453;
+  --top-control-shadow: rgba(0, 0, 0, 0.24);
+  --nav-fill: rgba(17, 17, 17, 0.88);
+  --nav-fill-hover: #111111;
+  --nav-dir-fill: #070707;
+  --nav-active-fill: var(--accent);
+  --nav-bar-fill: rgba(17, 17, 17, 0.88);
+  /* Shading laid over every nav item's fill (and its arrow tip) so the
+     items read as raised buttons: lit from above, shadowed below. */
+  --nav-item-shading: linear-gradient(to bottom, rgba(255, 255, 255, 0.012), rgba(255, 255, 255, 0) 50%, rgba(0, 0, 0, 0.03));
+  --nav-item-border: #000000;
+  --quote-text: #eef4fb;
+  --scroll-progress-fill: #2596be;
+  --scroll-progress-shadow: rgba(37, 150, 190, 0.55);
+  --radius: 0;
+  --shadow: rgba(0, 0, 0, 0.32);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f6f4f0;
+  --bg-edge: #eeeae3;
+  --bg-glow: #fffdf8;
+  --panel: #fffcf5;
+  --panel-2: #f4efe3;
+  --text: #211c14;
+  --muted: #6a604f;
+  --line: #e6ddca;
+  --accent: #1677c7;
+  --link: #166fc1;
+  --top-control-bg: rgba(255, 252, 245, 0.92);
+  --top-control-bg-hover: rgba(176, 130, 40, 0.1);
+  --top-control-border: rgba(48, 36, 16, 0.13);
+  --top-control-text: #211c14;
+  --top-control-muted: #756a58;
+  --theme-icon: #c88a13;
+  --top-control-shadow: rgba(48, 36, 16, 0.16);
+  --nav-fill: #f3e9d2;
+  --nav-fill-hover: #ecdec0;
+  --nav-dir-fill: #e8d8b4;
+  --nav-active-fill: #008cff;
+  --nav-bar-fill: #efe3c8;
+  --nav-item-shading: linear-gradient(to bottom, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 50%, rgba(0, 0, 0, 0.012));
+  --nav-item-border: transparent;
+  --quote-text: #3b3122;
+  --scroll-progress-fill: #00bcff;
+  --scroll-progress-shadow: rgba(0, 188, 255, 0.48);
+  --shadow: rgba(48, 36, 16, 0.14);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 18px/1.8 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+:root[data-theme="light"] body {
+  background: radial-gradient(1200px 700px at 10% 10%, var(--bg-glow) 0%, var(--bg) 55%, var(--bg-edge) 100%);
+  background-attachment: fixed;
+}
+
+.site-nav-actions {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+}
+
+.site-nav-back-link {
+  width: 26px;
+  margin-left: 7px;
+  margin-top: 5px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.site-home-link,
+.site-nav-back-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  color: var(--top-control-text);
+  text-decoration: none;
+}
+
+.site-home-link {
+  width: 52px;
+}
+
+.site-home-link:hover + .site-nav-back-link,
+.site-home-link:focus-visible + .site-nav-back-link {
+  opacity: 0.5;
+}
+
+.site-home-logo,
+.site-nav-back-icon {
+  display: block;
+  transition: transform 160ms ease, filter 160ms ease;
+  transform-origin: center center;
+}
+
+.site-home-logo {
+  width: 52px;
+  height: 52px;
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.35));
+}
+
+.site-nav-back-icon {
+  width: 22px;
+  height: 22px;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.28));
+}
+
+.site-home-link:hover .site-home-logo,
+.site-home-link:focus-visible .site-home-logo,
+.site-home-link:hover + .site-nav-back-link .site-nav-back-icon,
+.site-home-link:focus-visible + .site-nav-back-link .site-nav-back-icon {
+  transform: scale(1.12);
+  filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.42));
+}
+
+.site-home-link:focus-visible,
+.site-nav-back-link:focus-visible {
+  outline: none;
+}
+
+.site-top-actions {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  z-index: 32;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  min-height: 52px;
+}
+
+.site-theme-shell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.site-theme-toggle {
+  font-family: "IBM Plex Serif", Georgia, serif;
+  text-decoration: none;
+}
+
+.site-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--top-control-border);
+  border-radius: 999px;
+  background: var(--top-control-bg);
+  color: var(--theme-icon);
+  box-shadow: 0 16px 40px var(--top-control-shadow);
+  cursor: pointer;
+}
+
+.site-theme-toggle svg {
+  display: block;
+  width: 21px;
+  height: 21px;
+}
+
+.site-theme-toggle:hover,
+.site-theme-toggle:focus-visible {
+  border-color: var(--top-control-border);
+  background: var(--top-control-bg-hover);
+  outline: none;
+}
+
+.sidebar-toggle {
+  position: fixed;
+  top: 74px;
+  left: 16px;
+  z-index: 31;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 84px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--top-control-text);
+  cursor: pointer;
+}
+
+.sidebar-toggle-icon {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+}
+
+.sidebar-toggle-icon-base {
+  color: var(--top-control-text);
+  transition: transform 140ms ease;
+}
+
+.sidebar-toggle-icon-fill {
+  color: #00a6ed;
+  filter: drop-shadow(0 0 10px rgba(0, 166, 237, 0.55));
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 240ms ease, transform 140ms ease, filter 140ms ease;
+}
+
+.sidebar-toggle-dot {
+  fill: currentColor;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.sidebar-toggle-icon-fill .sidebar-toggle-dot {
+  transform: scale(1.34);
+}
+
+.sidebar-toggle-icon-fill .sidebar-toggle-dot-1 {
+  transition: transform 220ms ease 0ms;
+}
+
+.sidebar-toggle-icon-fill .sidebar-toggle-dot-2 {
+  transition: transform 220ms ease 50ms;
+}
+
+.sidebar-toggle-icon-fill .sidebar-toggle-dot-3 {
+  transition: transform 220ms ease 100ms;
+}
+
+.sidebar-toggle:hover .sidebar-toggle-icon,
+.sidebar-toggle:focus-visible .sidebar-toggle-icon {
+  transform: scale(1.12);
+}
+
+body.nav-collapsed .sidebar-toggle-icon-fill {
+  clip-path: inset(0 0 100% 0);
+  filter: none;
+}
+
+body.nav-collapsed .sidebar-toggle-icon-fill .sidebar-toggle-dot {
+  transform: scale(0.72);
+}
+
+.site-shell {
+  width: 100%;
+  margin: 0;
+  padding: 0 0 80px;
+}
+
+.page-shell {
+  display: block;
+}
+
+.page-sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 280px;
+  max-height: calc(100vh - 16px);
+  overflow: auto;
+  scrollbar-width: thin;
+  background: transparent;
+  z-index: 15;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+  transform: translateX(0);
+  opacity: 1;
+  will-change: transform;
+}
+
+body.nav-collapsed .page-sidebar {
+  transform: translateX(calc(-100% - 24px));
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The fixed sidebar's box is 280px wide and includes the empty space above
+   and beside the links; only the links and title should catch the pointer,
+   so headings and text that pass under that empty space stay hoverable and
+   clickable. Collapsed, nothing in it does. */
+@media (min-width: 721px) {
+  .page-sidebar {
+    pointer-events: none;
+  }
+
+  .page-sidebar a,
+  .page-sidebar button,
+  .sidebar-nav-title {
+    pointer-events: auto;
+  }
+
+  body.nav-collapsed .page-sidebar * {
+    pointer-events: none;
+  }
+}
+
+.page-main {
+  min-width: 0;
+  padding: 32px 0 0;
+}
+
+.page {
+  width: min(100%, 980px);
+  padding: 0;
+  margin: 0 auto;
+}
+
+.sidebar-nav {
+  padding: 156px 0 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.sidebar-nav-title {
+  display: block;
+  margin: 0;
+  padding: 0.2rem 0 0.25rem 1rem;
+  color: var(--text);
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  background: transparent;
+}
+
+.sidebar-nav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sidebar-nav-list.is-nested {
+  margin: 0;
+  padding: 0;
+}
+
+.sidebar-nav-item + .sidebar-nav-item {
+  margin-top: 0;
+}
+
+/* The arrow bar around the nav list only exists in the mobile layout. */
+.sidebar-nav-bar {
+  display: contents;
+}
+
+.sidebar-nav-scroll {
+  display: none;
+}
+
+/* Every nav item is one line tall: long names are cut off with an
+   ellipsis (the full name is the link's title tooltip). Truncated on an
+   inner span so the link's arrow tip and outline aren't clipped. */
+.sidebar-nav-label {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Nav items sit 6px apart. The gap is a margin on each link, which
+   collapses with its neighbors', so it stays 6px even around nested
+   folders; the article list spacing (ul > li) is turned off. */
+.sidebar-nav-item {
+  padding-block: 0;
+}
+
+.sidebar-nav-link {
+  margin-block: 6px;
+}
+
+.sidebar-nav-link {
+  --nav-item-fill: var(--nav-fill);
+  position: relative;
+  display: block;
+  margin-right: 18px;
+  padding: 0.6rem 1rem 0.6rem 1rem;
+  background: var(--nav-item-shading), var(--nav-item-fill);
+  /* A 1px outline that follows the arrow tip too (a border can't). */
+  filter:
+    drop-shadow(1px 0 0 var(--nav-item-border))
+    drop-shadow(-1px 0 0 var(--nav-item-border))
+    drop-shadow(0 1px 0 var(--nav-item-border))
+    drop-shadow(0 -1px 0 var(--nav-item-border));
+  color: var(--muted);
+  line-height: 1.35;
+  text-decoration: none;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.sidebar-nav-link::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: -18px;
+  width: 18px;
+  height: 100%;
+  background: var(--nav-item-shading), var(--nav-item-fill);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  transition: background 140ms ease;
+}
+
+.sidebar-nav-link:hover,
+.sidebar-nav-link:focus-visible {
+  --nav-item-fill: var(--nav-fill-hover);
+  color: var(--text);
+}
+
+.sidebar-nav-link.is-active {
+  --nav-item-fill: var(--nav-active-fill);
+  color: #f5fbff;
+  font-weight: 700;
+}
+
+.sidebar-nav-link-dir {
+  --nav-item-fill: var(--nav-dir-fill);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.sidebar-nav-link-dir.is-active-branch {
+  --nav-item-fill: var(--nav-fill-hover);
+  color: var(--text);
+}
+
+.sidebar-nav-list.is-nested .sidebar-nav-link {
+  padding-left: 1.8rem;
+}
+
+.sidebar-nav-list.is-nested .sidebar-nav-list.is-nested .sidebar-nav-link {
+  padding-left: 2.6rem;
+}
+
+.scroll-progress {
+  position: fixed;
+  top: 50%;
+  right: 16px;
+  width: 6px;
+  height: clamp(180px, 38vh, 320px);
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  overflow: hidden;
+  z-index: 100;
+  opacity: 0;
+  transform: scaleY(1);
+  transform-origin: center center;
+  transition: opacity 720ms ease, transform 180ms ease;
+}
+
+.scroll-progress-bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 0;
+  background: var(--scroll-progress-fill);
+  box-shadow: 0 0 12px var(--scroll-progress-shadow);
+  border-radius: 999px;
+  transform-origin: center top;
+}
+
+.scroll-progress.is-hidden {
+  display: none;
+}
+
+.scroll-progress.is-ready {
+  opacity: 1;
+}
+
+.scroll-progress.is-idle-wiped-top {
+  transform: scaleY(0);
+  transform-origin: center top;
+}
+
+.scroll-progress.is-idle-wiped-bottom {
+  transform: scaleY(0);
+  transform-origin: center bottom;
+}
+
+article {
+  padding: 24px 56px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.article-byline {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 1rem;
+  margin: 0 0 0.15rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.article-byline span + span::before {
+  content: "·";
+  margin-right: 1rem;
+  color: color-mix(in srgb, var(--muted) 45%, transparent);
+}
+
+.article-generated {
+  margin: 0 0 1.2rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  line-height: 1.2;
+  margin: 1.4em 0 0.5em;
+}
+
+h1 {
+  margin-top: 0.85em;
+  margin-bottom: 0.1em;
+  font-family: "Fraunces", Georgia, serif;
+  font-size: clamp(2.3rem, 4vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-align: center;
+  text-wrap: balance;
+}
+
+h2, h3, h4, h5, h6 {
+  font-family: "IBM Plex Serif", Georgia, serif;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: clamp(1.55rem, 2.6vw, 2rem);
+}
+
+h3 {
+  font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+}
+
+p, ul, ol, blockquote, figure {
+  margin: 0 0 1.1rem;
+}
+
+/* Light-mode nav names in near-black for contrast on the pale fills. */
+:root[data-theme="light"] .sidebar-nav-link:not(.is-active) {
+  color: #3b3326;
+}
+
+ol > li,
+ul > li {
+  padding-block: 0.35rem;
+}
+
+figure {
+  margin: 2.5rem 0;
+  padding-inline: 0.75rem;
+}
+
+figure > :not(figcaption) {
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+a {
+  color: var(--link);
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+figure img {
+  width: 100%;
+}
+
+figcaption {
+  color: var(--muted);
+  font-size: 1rem;
+  margin-top: 0.65rem;
+}
+
+blockquote {
+  margin-left: 0;
+  padding: 0.9rem 1rem;
+  border-left: 4px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+  color: var(--quote-text);
+}
+
+blockquote > :first-child {
+  margin-top: 0;
+}
+
+blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1.1rem;
+}
+
+th, td {
+  border: 1px solid var(--line);
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+}
+
+@media (max-width: 720px) {
+  .site-top-actions {
+    top: 10px;
+    right: 10px;
+    min-height: 44px;
+  }
+
+  .site-theme-toggle {
+    width: 36px;
+    height: 36px;
+  }
+
+  .site-shell {
+    padding: 16px 0 32px;
+  }
+
+  .page-shell {
+    display: block;
+  }
+
+  .page-sidebar {
+    position: static;
+    width: auto;
+    max-height: none;
+    overflow: visible;
+    transition: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  body.nav-collapsed .page-sidebar {
+    transform: none;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .site-nav-actions {
+    top: 10px;
+    left: 10px;
+  }
+
+  .site-home-link {
+    width: 44px;
+    height: 44px;
+  }
+
+  .site-nav-back-link {
+    width: 22px;
+    height: 44px;
+    margin-left: -2px;
+    margin-top: 0;
+  }
+
+  .site-home-logo {
+    width: 44px;
+    height: 44px;
+  }
+
+  .site-nav-back-icon {
+    width: 19px;
+    height: 19px;
+  }
+
+  .sidebar-toggle {
+    top: 58px;
+    left: 8px;
+    width: 44px;
+    height: 32px;
+  }
+
+  .sidebar-toggle-icon {
+    width: 31px;
+    height: 31px;
+  }
+
+  .page {
+    width: 100%;
+    padding: 0;
+  }
+
+  .page-main {
+    padding: 20px 10px 0;
+  }
+
+  article {
+    padding: 24px;
+  }
+
+  .scroll-progress {
+    display: none;
+    right: 0;
+  }
+}
+
+/* Squished layouts (side-by-side windows, small laptops): the fixed chrome
+   no longer fits beside the article, so shrink it and get it out of the
+   way — the nav scales down toward its mobile sizes, and there's no gap
+   above the article. */
+@media (max-width: 1100px) {
+
+  /* The side gutter scales with the window, and the scroll progress bar
+     (6px wide) sits centered in the right one. */
+  :root {
+    --page-gutter: clamp(0.75rem, 3vw, 2rem);
+}
+
+  .page-main {
+    padding-top: 0;
+    padding-inline: var(--page-gutter);
+  }
+
+  .scroll-progress {
+    right: calc(var(--page-gutter) / 2 - 3px);
+  }
+
+  /* All of the nav chrome (logo, toggle, left nav, top-right controls,
+     BETA badge) scales linearly with the window between 720px (the mobile
+     layout's sizes) and 1100px (the full-screen sizes). */
+  .site-nav-actions {
+    top: clamp(10px, calc(10px + 6 * (100vw - 720px) / 380), 16px);
+    left: clamp(10px, calc(10px + 6 * (100vw - 720px) / 380), 16px);
+  }
+
+  .site-home-link,
+  .site-nav-back-link {
+    height: clamp(40px, calc(40px + 12 * (100vw - 720px) / 380), 52px);
+  }
+
+  .site-home-link,
+  .site-home-logo {
+    width: clamp(40px, calc(40px + 12 * (100vw - 720px) / 380), 52px);
+    height: clamp(40px, calc(40px + 12 * (100vw - 720px) / 380), 52px);
+  }
+
+  .site-nav-back-icon {
+    width: clamp(18px, calc(18px + 4 * (100vw - 720px) / 380), 22px);
+    height: clamp(18px, calc(18px + 4 * (100vw - 720px) / 380), 22px);
+  }
+
+  .sidebar-toggle {
+    top: clamp(50px, calc(50px + 24 * (100vw - 720px) / 380), 74px);
+    left: clamp(6px, calc(6px + 10 * (100vw - 720px) / 380), 16px);
+    width: clamp(36px, calc(36px + 16 * (100vw - 720px) / 380), 52px);
+    height: clamp(36px, calc(36px + 48 * (100vw - 720px) / 380), 84px);
+  }
+
+  .sidebar-toggle-icon {
+    width: clamp(24px, calc(24px + 12 * (100vw - 720px) / 380), 36px);
+    height: clamp(24px, calc(24px + 12 * (100vw - 720px) / 380), 36px);
+  }
+
+  .page-sidebar {
+    width: clamp(200px, calc(200px + 80 * (100vw - 720px) / 380), 280px);
+  }
+
+  .sidebar-nav {
+    padding-top: clamp(100px, calc(100px + 56 * (100vw - 720px) / 380), 156px);
+  }
+
+  .sidebar-nav-title {
+    padding: 0.15rem 0 0.2rem clamp(9.6px, calc(9.6px + 6.4 * (100vw - 720px) / 380), 16px);
+    font-size: clamp(15.2px, calc(15.2px + 5.6 * (100vw - 720px) / 380), 20.8px);
+  }
+
+  .sidebar-nav-link {
+    margin-right: clamp(10px, calc(10px + 8 * (100vw - 720px) / 380), 18px);
+    padding: clamp(4px, calc(4px + 5.6 * (100vw - 720px) / 380), 9.6px) clamp(9.6px, calc(9.6px + 6.4 * (100vw - 720px) / 380), 16px);
+    font-size: clamp(13.6px, calc(13.6px + 4.4 * (100vw - 720px) / 380), 18px);
+  }
+
+  .sidebar-nav-link::after {
+    right: calc(-1 * clamp(10px, calc(10px + 8 * (100vw - 720px) / 380), 18px));
+    width: clamp(10px, calc(10px + 8 * (100vw - 720px) / 380), 18px);
+  }
+
+  .sidebar-nav-list.is-nested .sidebar-nav-link {
+    padding-left: clamp(18px, calc(18px + 10.8 * (100vw - 720px) / 380), 28.8px);
+  }
+
+  .sidebar-nav-list.is-nested .sidebar-nav-list.is-nested .sidebar-nav-link {
+    padding-left: clamp(26px, calc(26px + 15.6 * (100vw - 720px) / 380), 41.6px);
+  }
+
+  .site-top-actions {
+    top: clamp(10px, calc(10px + 8 * (100vw - 720px) / 380), 18px);
+    right: clamp(10px, calc(10px + 8 * (100vw - 720px) / 380), 18px);
+    gap: clamp(9px, calc(9px + 5 * (100vw - 720px) / 380), 14px);
+    min-height: clamp(40px, calc(40px + 12 * (100vw - 720px) / 380), 52px);
+  }
+}
+
+/* Narrow enough that the nav sits in the page flow above the article
+   (so the nav toggle isn't needed): the category title sits beside the
+   home icon, and under it the articles and folders run in one flat,
+   full-width bar that scrolls sideways, tab-bar style, with no arrows or
+   outlines. The scroll progress bar becomes a thin full-height strip on
+   the very right edge, over everything. */
+@media (max-width: 720px) {
+  .sidebar-toggle {
+    display: none;
+  }
+
+  .page-sidebar {
+    width: auto;
+    max-width: none;
+  }
+
+  .site-shell {
+    padding-top: 0;
+  }
+
+  .sidebar-nav {
+    --nav-fill: transparent;
+    --nav-dir-fill: transparent;
+    padding: 0;
+  }
+
+  .sidebar-nav-title {
+    display: flex;
+    align-items: center;
+    height: 56px;
+    padding: 0 0 0 60px;
+    font-size: 0.95rem;
+    line-height: 1;
+  }
+
+  /* One row between two arrow buttons, which are how it's navigated
+     (web/article.js pages it on click); the folder items and their nested
+     lists flatten into the row. */
+  .sidebar-nav-bar {
+    display: flex;
+    align-items: stretch;
+    background: var(--nav-bar-fill);
+  }
+
+  .sidebar-nav-bar > .sidebar-nav-list {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    overflow-x: hidden;
+  }
+
+  .sidebar-nav-scroll {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .sidebar-nav-scroll svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .sidebar-nav-scroll:hover,
+  .sidebar-nav-scroll:focus-visible {
+    background: var(--nav-fill-hover);
+    outline: none;
+  }
+
+  .sidebar-nav-scroll:disabled {
+    color: var(--muted);
+    opacity: 0.35;
+    cursor: default;
+    background: transparent;
+  }
+
+  .sidebar-nav-item-dir,
+  .sidebar-nav-list.is-nested {
+    display: contents;
+  }
+
+  .sidebar-nav-item {
+    flex: none;
+  }
+
+  .sidebar-nav .sidebar-nav-list .sidebar-nav-link {
+    margin: 0;
+    padding: 0.45rem 0.85rem;
+    background: var(--nav-item-fill);
+    filter: none;
+    font-size: 0.85rem;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .sidebar-nav-link::after {
+    display: none;
+  }
+
+  .sidebar-nav-label {
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  /* The home icon and top-right controls are 1.125x (1.25 x 0.9) their
+     squished-layout sizes, and the BETA badge 1.25x; the categories and
+     articles above are not scaled. */
+
+  .site-home-link,
+  .site-nav-back-link {
+    height: 40px;
+  }
+
+  .site-home-link,
+  .site-home-logo {
+    width: 40px;
+    height: 40px;
+  }
+
+  .site-nav-back-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .site-top-actions {
+    gap: 9px;
+    min-height: 40px;
+  }
+
+  .site-theme-toggle {
+    width: 34px;
+    height: 34px;
+  }
+
+  .scroll-progress {
+    display: block;
+    top: 0 !important;
+    bottom: 0;
+    right: 0;
+    width: 3px;
+    height: auto;
+    border-radius: 0;
+    background: transparent;
+    z-index: 1000;
+  }
+
+  .scroll-progress-bar {
+    border-radius: 0;
+  }
+
+  .page-main {
+    padding-top: 0;
+    padding-inline: 0;
+  }
+}
+
+/* In the mobile layout, the home logo is a faint watermark,
+   1.4x its 40px (56px), solid and growing 1.29x on hover. Everything around it
+   scales with it: the header bar grows to keep the logo's 10px margins
+   (10 + 56 + 10), the title moves over (and further while the house icon
+   shows), the house icon beside it is 1.4x and grows with the logo, and the
+   top-right controls center in the taller bar. */
+@media (max-width: 720px) {
+  .site-home-link,
+  .site-nav-back-link {
+    height: 56px;
+  }
+
+  .site-home-link,
+  .site-home-logo {
+    width: 56px;
+    height: 56px;
+  }
+
+  /* The grown logo reaches 10 + 72 = 82px; the house icon starts past it
+     (link at 87-118px) */
+  .site-nav-back-link {
+    width: 31px;
+    margin-left: 21px;
+  }
+
+  .site-nav-back-icon {
+    width: 25px;
+    height: 25px;
+  }
+
+  /* Grows down and to the right, from its top-left corner */
+  .site-home-logo {
+    transform-origin: top left;
+    opacity: 0.3;
+    filter: none;
+    transition: transform 160ms ease, filter 160ms ease, opacity 160ms ease;
+  }
+
+  .site-home-link:hover .site-home-logo,
+  .site-home-link:focus-visible .site-home-logo {
+    opacity: 1;
+  }
+
+  .site-home-link:hover .site-home-logo,
+  .site-home-link:focus-visible .site-home-logo,
+  .site-home-link:hover + .site-nav-back-link .site-nav-back-icon,
+  .site-home-link:focus-visible + .site-nav-back-link .site-nav-back-icon {
+    transform: scale(1.29);
+  }
+
+  /* padding-right keeps the title clear of the top-right controls, so it
+     wraps instead of running under them: the theme toggle alone is 10px + 56px;
+     a site with more controls there widens it */
+  .sidebar-nav-title {
+    height: 76px;
+    padding-left: 76px;
+    padding-right: 76px;
+    transition: padding-left 160ms ease;
+  }
+
+  /* The house icon appears beside the hovered logo (to ~119px grown): the
+     title slides over to make room for it */
+  body:has(.site-home-link:is(:hover, :focus-visible)) .sidebar-nav-title {
+    padding-left: 128px;
+  }
+
+  .site-top-actions {
+    min-height: 56px;
+  }
+}

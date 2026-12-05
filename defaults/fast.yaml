@@ -1,0 +1,12 @@
+# The renderer's filters, without the slow ones (image placeholders and code highlighting): for quick previews.
+# Usage: pandoc --defaults=<renderer>/defaults/fast.yaml [--template=...] [--lua-filter=<your own>] in.md -o out.html
+# Filters given on the command line after --defaults run after these.
+filters:
+  # first, so the slides and steps below get the expanded math
+  - ${.}/../filters/variables.lua
+  - ${.}/../filters/text-color.lua
+  - ${.}/../filters/abbreviations.lua
+  - ${.}/../filters/widgets.lua
+  - ${.}/../filters/steps.lua
+html-math-method:
+  method: mathjax

@@ -1,0 +1,46 @@
+.feature-button {
+  appearance: none;
+  border: 0;
+  background: var(--widget-control-bg, rgba(0, 0, 0, 0.72));
+  color: var(--widget-control-fg, rgba(245, 247, 250, 0.9));
+  width: var(--widget-button-size, 2.9rem);
+  height: var(--widget-button-size, 2.9rem);
+  padding: 0;
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+  position: relative;
+  transition: transform 120ms ease, background-color 120ms ease, color 120ms ease, opacity 120ms ease;
+  border-radius: var(--widget-button-radius, 14px);
+  backdrop-filter: blur(16px);
+  box-shadow: var(--widget-control-shadow, none);
+}
+
+.feature-button:hover,
+.feature-button:focus-visible {
+  background: var(--widget-control-bg-hover, rgba(32, 32, 32, 0.78));
+}
+
+.feature-button:hover svg,
+.feature-button:focus-visible svg {
+  scale: 1.18;
+}
+
+.feature-button.is-active,
+.feature-button.copied {
+  background: var(--widget-control-bg-active, rgba(255, 255, 255, 0.92));
+  color: var(--widget-control-fg-active, #050505);
+}
+
+.feature-button svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: var(--widget-icon-size, 2rem);
+  height: var(--widget-icon-size, 2rem);
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.5;
+  transition: opacity 120ms ease, scale 120ms ease;
+  shape-rendering: geometricPrecision;
+}

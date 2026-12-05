@@ -1,0 +1,9 @@
+{
+  "name": "markdown-renderer-highlight",
+  "private": true,
+  "type": "module",
+  "description": "Build-time code highlighting for filters/hljs.lua (run npm ci here once)",
+  "dependencies": {
+    "highlight.js": "11.11.1"
+  }
+}
