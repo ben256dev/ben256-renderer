@@ -218,5 +218,5 @@ placeholders are cached (default `.lqip-cache`).
 
 ## License
 
-MIT, see `LICENSE`. `web/code-theme.css` is based on the Atom One Dark theme of
-[highlight.js](https://github.com/highlightjs/highlight.js) (BSD 3-Clause, notice in `LICENSE`).
+MIT, see `LICENSE`. `web/code-theme.css` is the Atom One Dark theme of
+[highlight.js](https://github.com/highlightjs/highlight.js), under BSD 3-Clause: see `web/code-theme.LICENSE`.
