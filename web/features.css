@@ -152,7 +152,8 @@
 }
 
 :root[data-theme="light"] .code-frame.is-copy-hover pre code,
-:root[data-theme="light"] .line-add.is-copy-hover {
+:root[data-theme="light"] .line-add.is-copy-hover,
+:root[data-theme="light"] .line-add[role="button"]:is(:hover, :focus-visible) {
   background-image: linear-gradient(rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.04));
 }
 
@@ -815,8 +816,7 @@ pre code {
   padding: 0 1rem;
 }
 
-/* Shown as a diff by default (blocks with copy targets, pages without article.js);
-   article.js makes each hunk plain until its header line is clicked. */
+/* JavaScript folds removed lines and makes added lines interactive. */
 .line-add {
   background: rgba(80, 200, 120, 0.18);
 }
@@ -829,12 +829,27 @@ pre code {
   display: none;
 }
 
-.line-add.is-plain {
-  background: none;
+.line-add[role="button"] {
+  cursor: pointer;
 }
 
-.line-add.is-plain .line-diff-marker {
-  display: none;
+.line-add.is-plain {
+  background-color: transparent;
+}
+
+.line-add.is-plain[role="button"] .line-diff-marker {
+  position: absolute;
+  transform: translateX(-100%);
+  color: transparent;
+}
+
+.line-add.is-plain::selection {
+  background: #25633d;
+  color: white;
+}
+
+.line-add.is-plain .line-diff-marker::selection {
+  color: #7ee787;
 }
 
 .line-diff-marker {
@@ -886,7 +901,8 @@ pre code {
 
 /* Hovering the copy button brightens what it will copy (article.js) */
 .code-frame.is-copy-hover pre code,
-.line-add.is-copy-hover {
+.line-add.is-copy-hover,
+.line-add[role="button"]:is(:hover, :focus-visible) {
   background-image: linear-gradient(rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.07));
 }
 

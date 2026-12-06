@@ -259,7 +259,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // title is a string, or a function giving the current title (a code
   // block's copy mode can change), read again whenever it is restored.
-  const attachFeatureCopyButton = (button, getCopyText, title = 'Copy code block') => {
+  const copyFeedbackTimers = new WeakMap();
+  const attachFeatureCopyButton = (button, getCopyText, title = 'Copy code block', {
+    selectable = false,
+    feedbackButton = button,
+  } = {}) => {
     const currentTitle = () => (typeof title === 'function' ? title() : title);
     const suppressPressDefaults = (event) => {
       event.preventDefault();
@@ -269,26 +273,36 @@ document.addEventListener('DOMContentLoaded', () => {
     button.setAttribute('aria-label', currentTitle());
     button.title = currentTitle();
 
-    button.addEventListener('mousedown', suppressPressDefaults);
-    button.addEventListener('pointerdown', suppressPressDefaults);
-    button.addEventListener('touchstart', suppressPressDefaults, { passive: false });
-    button.addEventListener('contextmenu', suppressPressDefaults);
+    if (!selectable) {
+      button.addEventListener('mousedown', suppressPressDefaults);
+      button.addEventListener('pointerdown', suppressPressDefaults);
+      button.addEventListener('touchstart', suppressPressDefaults, { passive: false });
+      button.addEventListener('contextmenu', suppressPressDefaults);
+    } else {
+      button.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        button.click();
+      });
+    }
 
-    button.addEventListener('click', async () => {
+    button.addEventListener('click', async (event) => {
+      if (selectable && event.detail > 0) {
+        const selection = window.getSelection();
+        if (selection && !selection.isCollapsed && selection.containsNode(button, true)) return;
+      }
+      let copied = false;
       try {
         await navigator.clipboard.writeText(getCopyText());
-        button.classList.add('copied');
-        button.title = 'Copied';
-        setTimeout(() => {
-          button.classList.remove('copied');
-          button.title = currentTitle();
-        }, COPY_RESET_DELAY_MS);
-      } catch {
-        button.title = 'Copy failed';
-        setTimeout(() => {
-          button.title = currentTitle();
-        }, COPY_RESET_DELAY_MS);
-      }
+        copied = true;
+      } catch { /* Report clipboard errors on the copy icon. */ }
+      clearTimeout(copyFeedbackTimers.get(feedbackButton));
+      feedbackButton.classList.toggle('copied', copied);
+      feedbackButton.title = copied ? 'Copied' : 'Copy failed';
+      copyFeedbackTimers.set(feedbackButton, setTimeout(() => {
+        feedbackButton.classList.remove('copied');
+        feedbackButton.title = feedbackButton.getAttribute('aria-label');
+      }, COPY_RESET_DELAY_MS));
     });
   };
 
@@ -723,6 +737,16 @@ document.addEventListener('DOMContentLoaded', () => {
         clone.querySelectorAll('.line-diff-marker').forEach((marker) => marker.remove());
         return clone.textContent;
       };
+
+      hunks.forEach(({ add }) => {
+        if (!add) return;
+        add.setAttribute('role', 'button');
+        add.tabIndex = 0;
+        attachFeatureCopyButton(add, () => textWithoutMarkers(add).replace(/\n$/, ''), 'Copy added lines', {
+          selectable: true,
+          feedbackButton: button,
+        });
+      });
 
       const getCopyText = () => {
         if (copyTargets.length > 0) {
